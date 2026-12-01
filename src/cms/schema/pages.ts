@@ -102,7 +102,7 @@ export const PAGE_REGISTRY: PageDefinition[] = [
           message: '<p>Welcome to our school community…</p>',
         },
       },
-      { type: 'leadership', data: {} },
+      { type: 'leadership', data: { structure: 'tabs' } },
     ],
   },
   {

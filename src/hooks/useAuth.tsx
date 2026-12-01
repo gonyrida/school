@@ -6,6 +6,9 @@ interface AuthState {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  role: 'admin' | 'editor' | null;
+  roleLoading: boolean;
+  roleError: string | null;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
@@ -19,6 +22,9 @@ const AuthContext = createContext<AuthState | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [role, setRole] = useState<'admin' | 'editor' | null>(null);
+  const [roleLoading, setRoleLoading] = useState(true);
+  const [roleError, setRoleError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -40,6 +46,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const userId = session?.user.id;
+    if (!isSupabaseConfigured || !userId) {
+      setRole(null);
+      setRoleError(null);
+      setRoleLoading(false);
+      return () => { active = false; };
+    }
+
+    setRoleLoading(true);
+    setRoleError(null);
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', userId)
+          .maybeSingle();
+        if (!active) return;
+        if (error) {
+          setRole(null);
+          setRoleError(error.message);
+        } else if (data?.role === 'admin' || data?.role === 'editor') {
+          setRole(data.role);
+        } else {
+          setRole(null);
+        }
+        setRoleLoading(false);
+      } catch (error) {
+        if (!active) return;
+        setRole(null);
+        setRoleError(error instanceof Error ? error.message : String(error));
+        setRoleLoading(false);
+      }
+    })();
+
+    return () => { active = false; };
+  }, [session?.user.id]);
+
   const signIn = async (email: string, password: string) => {
     if (!isSupabaseConfigured) {
       return { error: 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.' };
@@ -59,6 +105,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     session,
     loading,
+    role,
+    roleLoading,
+    roleError,
     signIn,
     signOut,
   };

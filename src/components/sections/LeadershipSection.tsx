@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Mail, Phone, Facebook, Instagram, Linkedin } from "lucide-react";
-import type { Leader } from "@/types/leader";
+import { localizedLeaderText, type Leader } from "@/types/leader";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface LeaderCardProps {
   leader: Leader;
@@ -8,7 +9,9 @@ interface LeaderCardProps {
   index: number;
 }
 
-function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
+function LeaderCard({ leader, isMainLeader = false, index, language }: LeaderCardProps & { language: "en" | "km" | "ar" }) {
+  const name = localizedLeaderText(leader.full_name, language);
+  const position = localizedLeaderText(leader.position, language);
   return (
     <motion.div
       initial={{ opacity: 0, y: isMainLeader ? 32 : 20 }}
@@ -31,7 +34,7 @@ function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
           {leader.image_url ? (
             <img
               src={leader.image_url}
-              alt={leader.full_name}
+              alt={name}
               className="w-full h-full rounded-full object-cover"
             />
           ) : (
@@ -42,7 +45,7 @@ function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
                   : "bg-brand-50 text-brand-700"
               }`}
             >
-              {leader.full_name
+              {name
                 .split(" ")
                 .map((n) => n[0])
                 .slice(0, 2)
@@ -64,14 +67,14 @@ function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
             isMainLeader ? "text-xl text-white" : "text-base text-ink-900"
           }`}
         >
-          {leader.full_name}
+          {name}
         </h3>
         <p
           className={`text-sm font-medium mb-3 ${
             isMainLeader ? "text-white/75" : "text-brand-700"
           }`}
         >
-          {leader.position}
+          {position}
         </p>
         <p
           className={`text-xs leading-relaxed line-clamp-3 mb-4 ${
@@ -92,7 +95,7 @@ function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
                     ? "bg-white/15 text-white hover:bg-white/25"
                     : "bg-surface-muted text-ink-500 hover:bg-brand-50 hover:text-brand-700"
                 }`}
-                aria-label={`Email ${leader.full_name}`}
+                aria-label={`Email ${name}`}
               >
                 <Mail className="h-3 w-3" />
                 Email
@@ -106,7 +109,7 @@ function LeaderCard({ leader, isMainLeader = false, index }: LeaderCardProps) {
                     ? "bg-white/15 text-white hover:bg-white/25"
                     : "bg-surface-muted text-ink-500 hover:bg-brand-50 hover:text-brand-700"
                 }`}
-                aria-label={`Call ${leader.full_name}`}
+                aria-label={`Call ${name}`}
               >
                 <Phone className="h-3 w-3" />
                 Call
@@ -176,6 +179,7 @@ interface Props {
 }
 
 export function LeadershipSection({ leaders, hideHeader = false }: Props) {
+  const { language } = useLanguage();
   if (!leaders.length) return null;
 
   // First row: first 3 leaders, center is the main (index 1 if >=3, else index 0)
@@ -215,6 +219,7 @@ export function LeadershipSection({ leaders, hideHeader = false }: Props) {
               leader={leader}
               isMainLeader={i === mainLeaderIndex}
               index={i}
+              language={language}
             />
           ))}
         </div>
@@ -231,6 +236,7 @@ export function LeadershipSection({ leaders, hideHeader = false }: Props) {
                 leader={leader}
                 isMainLeader={false}
                 index={firstRowCount + rowIdx * 3 + i}
+                language={language}
               />
             ))}
           </div>

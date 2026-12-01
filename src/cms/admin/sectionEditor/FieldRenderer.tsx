@@ -139,7 +139,7 @@ export function FieldRenderer({ field, data, onChange }: Props) {
           <Label field={field} />
           <select
             value={(value as string) ?? ''}
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => set(e.target.value || undefined)}
             className="input-field"
           >
             {field.options.map((opt) => (

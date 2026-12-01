@@ -7,20 +7,22 @@ interface ProtectedRouteProps {
   children: ReactNode;
 }
 
-/**
- * Guards `/dashboard/*` routes. While Supabase is unconfigured we let the
- * route through so designers can preview the dashboard mockups locally.
- * Once you set the env vars, unauthenticated users get bounced to /login.
- */
+/** Guards dashboard routes with a valid Supabase session and profile role. */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { user, loading } = useAuth();
+  const { user, loading, role, roleLoading, roleError } = useAuth();
   const location = useLocation();
 
   if (!isSupabaseConfigured) {
-    return <>{children}</>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-soft p-6">
+        <p className="max-w-lg rounded-2xl bg-white p-6 text-center text-ink-600 shadow-soft">
+          The dashboard requires Supabase authentication. Configure Supabase to sign in with an admin or editor account.
+        </p>
+      </div>
+    );
   }
 
-  if (loading) {
+  if (loading || (user && roleLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface-soft">
         <div className="flex flex-col items-center gap-3 text-ink-500">
@@ -33,6 +35,22 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  if (roleError) {
+    return (
+      <div role="alert" className="flex min-h-screen items-center justify-center bg-surface-soft p-6 text-center text-red-700">
+        Unable to verify your dashboard role: {roleError}
+      </div>
+    );
+  }
+
+  if (role !== 'admin' && role !== 'editor') {
+    return (
+      <div role="alert" className="flex min-h-screen items-center justify-center bg-surface-soft p-6 text-center text-ink-600">
+        Your account does not have an administrator or editor role.
+      </div>
+    );
   }
 
   return <>{children}</>;

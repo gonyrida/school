@@ -58,6 +58,18 @@ Deno.serve(async (req: Request) => {
         headers: corsHeaders,
       });
     }
+    const { data: callerProfile, error: profileError } = await callerSupabase
+      .from('profiles')
+      .select('role')
+      .eq('id', callerData.user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+    if (callerProfile?.role !== 'admin') {
+      return new Response(JSON.stringify({ error: 'Administrator role required' }), {
+        status: 403,
+        headers: corsHeaders,
+      });
+    }
 
     const { user_id, email, password, full_name } = await req.json();
 
@@ -106,7 +118,7 @@ Deno.serve(async (req: Request) => {
           await adminSupabase.from('profiles').upsert({
             id: user_id,
             ...profileUpdates,
-            role: 'admin',
+            role: 'editor',
           });
         } else {
           throw profileError;

@@ -987,6 +987,18 @@ export const SECTION_FIELDS: Record<SectionType, FieldGroup[]> = {
         { type: 'text', path: 'eyebrow', label: 'Eyebrow', placeholder: 'Our People' },
         { type: 'text', path: 'title', label: 'Title', placeholder: 'Leadership Team' },
         { type: 'textarea', path: 'description', label: 'Description' },
+        {
+          type: 'select',
+          path: 'structure',
+          label: 'Chart structure',
+          description: 'Choose a chart, or keep the existing leadership card layout.',
+          options: [
+            { value: '', label: 'Existing card layout' },
+            { value: 'tabs', label: 'Both charts (stacked on page)' },
+            { value: 'board', label: 'Board of Directors' },
+            { value: 'leadership', label: 'Leadership Council' },
+          ],
+        },
       ],
     },
     {

@@ -32,8 +32,11 @@ import { cms } from '@/cms/api';
 import type { EventPost } from '@/cms/api';
 import { FeesTuitionSection } from '@/components/sections/FeesTuitionSection';
 import { LeadershipSection } from '@/components/sections/LeadershipSection';
+import { OrgChart } from '@/components/sections/OrgChart';
+import { OrgCharts } from '@/components/sections/OrgCharts';
 import { useFees } from '@/hooks/useFees';
 import { useLeaders } from '@/hooks/useLeaders';
+import { useLanguage } from '@/hooks/useLanguage';
 
 type Hero = z.infer<typeof HeroSectionSchema>;
 type Banner = z.infer<typeof BannerSectionSchema>;
@@ -1748,7 +1751,10 @@ export function FeesTuitionRenderer({ data }: { data: FeesTuition }) {
 type Leadership = z.infer<typeof LeadershipSectionSchema>;
 
 export function LeadershipRenderer({ data }: { data: Leadership }) {
-  const { leaders, loading } = useLeaders();
+  const { leaders, loading, error } = useLeaders({
+    structure: data.structure === 'board' || data.structure === 'leadership' ? data.structure : undefined,
+  });
+  const { language } = useLanguage();
   return (
     <SectionBg background={data.background}>
       <section className="py-16 sm:py-24 bg-surface-muted">
@@ -1768,6 +1774,14 @@ export function LeadershipRenderer({ data }: { data: Leadership }) {
                 <div key={i} className="h-64 rounded-3xl bg-surface-soft animate-pulse" />
               ))}
             </div>
+          ) : error ? (
+            <p role="alert" className="text-center text-sm text-red-700">
+              Unable to load leaders: {error}
+            </p>
+          ) : data.structure === 'tabs' ? (
+            <OrgCharts leaders={leaders} language={language} />
+          ) : data.structure ? (
+            <OrgChart leaders={leaders} variant={data.structure} language={language} />
           ) : (
             <LeadershipSection leaders={leaders} hideHeader />
           )}

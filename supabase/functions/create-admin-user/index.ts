@@ -52,32 +52,52 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_ANON_KEY')!,
       { global: { headers: { Authorization: authHeader } } },
     );
-    const { data: callerData } = await callerSupabase.auth.getUser();
-    if (!callerData.user) {
+    const { data: callerData, error: callerError } = await callerSupabase.auth.getUser();
+    if (callerError || !callerData.user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: corsHeaders,
       });
     }
+    const { data: callerProfile, error: profileError } = await callerSupabase
+      .from('profiles')
+      .select('role')
+      .eq('id', callerData.user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+    if (callerProfile?.role !== 'admin') {
+      return new Response(JSON.stringify({ error: 'Administrator role required' }), {
+        status: 403,
+        headers: corsHeaders,
+      });
+    }
 
     const { email, password, full_name, role } = await req.json();
+    const requestedRole = role ?? 'editor';
+    if (requestedRole !== 'admin' && requestedRole !== 'editor') {
+      return new Response(JSON.stringify({ error: 'Role must be admin or editor' }), {
+        status: 400,
+        headers: corsHeaders,
+      });
+    }
 
     const { data, error } = await adminSupabase.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
-      user_metadata: { full_name, role },
+      user_metadata: { full_name, role: requestedRole },
     });
 
     if (error) throw error;
 
-    await adminSupabase.from('profiles').upsert({
+    const { error: saveProfileError } = await adminSupabase.from('profiles').upsert({
       id: data.user.id,
       email,
       full_name,
-      role,
+      role: requestedRole,
       created_at: new Date().toISOString(),
     });
+    if (saveProfileError) throw saveProfileError;
 
     return new Response(JSON.stringify({ user: data.user }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

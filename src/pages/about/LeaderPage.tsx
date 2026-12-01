@@ -1,12 +1,14 @@
 import { motion } from "framer-motion";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { PageHero } from "@/components/ui/PageHero";
-import { LeadershipSection } from "@/components/sections/LeadershipSection";
+import { OrgCharts } from "@/components/sections/OrgCharts";
 import { useLeaders } from "@/hooks/useLeaders";
+import { useLanguage } from "@/hooks/useLanguage";
 import { LEADERS } from "@/data/content";
 
 export default function LeaderPage() {
-  const { leaders, loading } = useLeaders();
+  const { leaders, loading, error } = useLeaders();
+  const { language } = useLanguage();
 
   return (
     <>
@@ -59,22 +61,23 @@ export default function LeaderPage() {
         </div>
       </section>
 
-      {/* Dynamic Leadership Section */}
-      {!loading && leaders.length > 0 && (
-        <LeadershipSection leaders={leaders} />
-      )}
-
-      {loading && (
-        <section className="py-16 sm:py-24 bg-surface-muted">
-          <div className="container-page">
+      <section className="py-16 sm:py-24 bg-surface-muted">
+        <div className="container-page">
+          {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-64 rounded-3xl bg-surface-soft animate-pulse" />
+                <div key={i} className="h-64 rounded-3xl bg-white animate-pulse" />
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          ) : error ? (
+            <p role="alert" className="mx-auto max-w-2xl rounded-xl bg-red-50 p-4 text-center text-sm text-red-700">
+              Unable to load the leadership chart: {error}
+            </p>
+          ) : (
+            <OrgCharts leaders={leaders} language={language} />
+          )}
+        </div>
+      </section>
 
       {/* Staff Section */}
       <section className="py-16 sm:py-24">

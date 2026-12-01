@@ -215,7 +215,7 @@ export function DashboardLayout() {
   const [mobileOpen,  setMobileOpen]  = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
 
   const handleSignOut = async () => {
     setProfileOpen(false);
@@ -234,7 +234,7 @@ export function DashboardLayout() {
     ?? 'Admin';
   const avatarLetter = displayName[0].toUpperCase();
   const avatarUrl    = user?.user_metadata?.avatar_url as string | undefined;
-  const roleLabel    = (user?.user_metadata?.role as string | undefined) ?? 'Administrator';
+  const roleLabel    = role === 'admin' ? 'Administrator' : 'Editor';
 
   return (
     <div className="min-h-screen flex" style={{ background: B.bg }}>

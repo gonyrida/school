@@ -373,15 +373,16 @@ export const FeesTuitionSectionSchema = z.object({
 });
 
 /**
- * LeadershipSection — displays leadership cards pulled from the `leaders`
- * Supabase table (or static fallback). The first row shows 3 cards with the
- * center one elevated. Admin controls the section header copy only; the
- * leaders themselves are managed via /dashboard/leaders.
+ * LeadershipSection — displays records from `leaders` (or static fallback).
+ * A selected structure renders one org chart; the legacy `tabs` setting
+ * renders both charts vertically. Omitting the setting preserves the existing
+ * card layout.
  */
 export const LeadershipSectionSchema = z.object({
   eyebrow: z.string().default('Our People'),
   title: z.string().default('Leadership Team'),
   description: z.string().default('Our dedicated leaders bring together decades of experience in education, administration, and community service.'),
+  structure: z.enum(['tabs', 'board', 'leadership']).optional(),
   background: BackgroundSchema,
 });
 

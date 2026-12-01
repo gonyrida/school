@@ -54,6 +54,18 @@ Deno.serve(async (req: Request) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const { data: callerProfile, error: profileError } = await callerSupabase
+      .from('profiles')
+      .select('role')
+      .eq('id', callerData.user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+    if (callerProfile?.role !== 'admin') {
+      return new Response(JSON.stringify({ error: 'Administrator role required' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     // 2. Use service role to list ALL auth users (admin API)
     const adminSupabase = createClient(
@@ -77,7 +89,7 @@ Deno.serve(async (req: Request) => {
     const profileMap: Record<string, { full_name: string | null; role: string }> = {};
     if (profiles) {
       for (const p of profiles) {
-        profileMap[p.id] = { full_name: p.full_name, role: p.role ?? 'admin' };
+        profileMap[p.id] = { full_name: p.full_name, role: p.role ?? 'editor' };
       }
     }
 
@@ -90,7 +102,7 @@ Deno.serve(async (req: Request) => {
         u.user_metadata?.full_name ??
         u.raw_user_meta_data?.full_name ??
         null,
-      role: profileMap[u.id]?.role ?? u.user_metadata?.role ?? 'admin',
+      role: profileMap[u.id]?.role ?? 'editor',
       created_at: u.created_at,
       last_sign_in_at: u.last_sign_in_at ?? null,
     }));
