@@ -5,7 +5,7 @@
  * ✅ FIX 5: UserManagementPage wired at /dashboard/users
  */
 
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from '@/hooks/useAuth';
 import { LanguageProvider } from '@/hooks/useLanguage';
@@ -64,6 +64,13 @@ function NotFoundPage() {
   );
 }
 
+function LegacyEnglishRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const destination = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+
+  return <Navigate to={`${destination}${search}${hash}`} replace />;
+}
+
 export default function App() {
   return (
     <LanguageProvider>
@@ -80,6 +87,7 @@ export default function App() {
         <ScrollToTop />
 
         <Routes>
+          <Route path="/en/*" element={<LegacyEnglishRedirect />} />
           <Route path="/login" element={<LoginPage />} />
 
           <Route element={<PublicLayout />}>
