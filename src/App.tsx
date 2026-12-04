@@ -27,6 +27,7 @@ import CurriculumOverviewPage from '@/pages/curriculum/OverviewPage';
 import KindergartenPage from '@/pages/curriculum/KindergartenPage';
 import ElementaryPage from '@/pages/curriculum/ElementaryPage';
 import SecondaryPage from '@/pages/curriculum/SecondaryPage';
+import HighSchoolPage from '@/pages/curriculum/HighSchoolPage';
 import AdmissionsPage from '@/pages/AdmissionsPage';
 import SupportPage from '@/pages/SupportPage';
 
@@ -104,6 +105,7 @@ export default function App() {
               <Route path="kindergarten" element={<CmsPage pageKey="curriculum/kindergarten" fallback={<KindergartenPage />} />} />
               <Route path="elementary" element={<CmsPage pageKey="curriculum/elementary" fallback={<ElementaryPage />} />} />
               <Route path="secondary" element={<CmsPage pageKey="curriculum/secondary" fallback={<SecondaryPage />} />} />
+              <Route path="high-school" element={<CmsPage pageKey="curriculum/high-school" fallback={<HighSchoolPage />} />} />
             </Route>
             <Route path="admissions" element={<CmsPage pageKey="admissions" fallback={<AdmissionsPage />} />} />
             <Route path="events" element={<CmsPage pageKey="events" fallback={<EventsPage />} />} />

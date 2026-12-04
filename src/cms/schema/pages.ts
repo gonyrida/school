@@ -156,6 +156,16 @@ export const PAGE_REGISTRY: PageDefinition[] = [
     ],
   },
   {
+    key: 'curriculum/high-school',
+    title: 'Curriculum — High School',
+    route: '/curriculum/high-school',
+    description: 'High school curriculum',
+    allowedSections: 'all',
+    defaultSections: [
+      { type: 'hero', data: { title: 'High School', size: 'compact' } },
+    ],
+  },
+  {
     key: 'admissions',
     title: 'Admissions',
     route: '/admissions',

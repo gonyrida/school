@@ -6,7 +6,7 @@ import { CURRICULUM_SUBJECTS } from "@/data/content";
 type Props = {
   title: string;
   subtitle?: string;
-  variant: "kindergarten" | "elementary" | "secondary";
+  variant: "kindergarten" | "elementary" | "secondary" | "high-school";
 };
 
 export function CurriculumLevelPage({ title, subtitle, variant }: Props) {
