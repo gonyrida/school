@@ -17,6 +17,7 @@ const NAV_KEYS: Record<string, string> = {
   Overview: "nav.curriculum_overview",
   Kindergarten: "nav.curriculum_kindergarten",
   Elementary: "nav.curriculum_elementary",
+  Secondary: "nav.curriculum_secondary",
   Admissions: "nav.admissions",
   Events: "nav.events",
   Contact: "nav.contact",

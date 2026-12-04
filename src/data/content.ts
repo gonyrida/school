@@ -24,6 +24,7 @@ export const NAV: NavItem[] = [
       { label: "Overview", href: "/curriculum" },
       { label: "Kindergarten", href: "/curriculum/kindergarten" },
       { label: "Elementary", href: "/curriculum/elementary" },
+      { label: "Secondary", href: "/curriculum/secondary" },
     ],
   },
   { label: "Admissions", href: "/admissions" },

@@ -32,25 +32,31 @@ function uid(): string {
   return crypto.randomUUID();
 }
 
-function seedPagesIfEmpty(): Page[] {
+function ensurePagesSeeded(): Page[] {
   const stored = read<Page[]>(PAGES_KEY, []);
-  if (stored.length > 0) return stored;
-  const seeded = PAGE_REGISTRY.map((def) => ({
-    id: def.key,
-    key: def.key,
-    title: def.title,
-    description: def.description,
-    status: 'draft' as const,
-    sections: def.defaultSections.map((s, i) => ({
-      id: uid(),
-      type: s.type,
-      data: s.data,
-      visible: true,
-      order: i,
+  const storedKeys = new Set(stored.map((page) => page.key));
+  const missingDefinitions = PAGE_REGISTRY.filter((def) => !storedKeys.has(def.key));
+  if (missingDefinitions.length === 0) return stored;
+
+  const seeded = [
+    ...stored,
+    ...missingDefinitions.map((def) => ({
+      id: def.key,
+      key: def.key,
+      title: def.title,
+      description: def.description,
+      status: 'draft' as const,
+      sections: def.defaultSections.map((s, i) => ({
+        id: uid(),
+        type: s.type,
+        data: s.data,
+        visible: true,
+        order: i,
+      })),
+      seo: { metaTitle: def.title, metaDescription: def.description, slug: def.route },
+      updatedAt: new Date().toISOString(),
     })),
-    seo: { metaTitle: def.title, metaDescription: def.description, slug: def.route },
-    updatedAt: new Date().toISOString(),
-  }));
+  ];
   write(PAGES_KEY, seeded);
   return seeded;
 }
@@ -97,18 +103,18 @@ function seedEventsIfEmpty(): EventPost[] {
 
 export class LocalCMSStore implements CMSApi {
   async listPages(): Promise<Page[]> {
-    return seedPagesIfEmpty();
+    return ensurePagesSeeded();
   }
 
   async getPage(key: string): Promise<Page | null> {
     const def = getPageDefinition(key);
     if (!def) return null;
-    const pages = seedPagesIfEmpty();
+    const pages = ensurePagesSeeded();
     return pages.find((p) => p.key === key) ?? null;
   }
 
   async upsertPage(page: Page): Promise<Page> {
-    const pages = seedPagesIfEmpty();
+    const pages = ensurePagesSeeded();
     const idx = pages.findIndex((p) => p.key === page.key);
     const updated: Page = { ...page, updatedAt: new Date().toISOString() };
     if (idx >= 0) pages[idx] = updated;

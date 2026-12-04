@@ -40,6 +40,7 @@ const STATIC_ROUTES = [
   { path: '/curriculum', changefreq: 'monthly', priority: 0.9 },
   { path: '/curriculum/kindergarten', changefreq: 'monthly', priority: 0.7 },
   { path: '/curriculum/elementary', changefreq: 'monthly', priority: 0.7 },
+  { path: '/curriculum/secondary', changefreq: 'monthly', priority: 0.7 },
   { path: '/admissions', changefreq: 'monthly', priority: 0.9 },
   { path: '/events', changefreq: 'weekly', priority: 0.8 },
   { path: '/contact', changefreq: 'monthly', priority: 0.7 },

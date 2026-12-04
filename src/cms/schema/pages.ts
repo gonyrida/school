@@ -146,6 +146,16 @@ export const PAGE_REGISTRY: PageDefinition[] = [
     ],
   },
   {
+    key: 'curriculum/secondary',
+    title: 'Curriculum — Secondary',
+    route: '/curriculum/secondary',
+    description: 'Secondary level curriculum',
+    allowedSections: 'all',
+    defaultSections: [
+      { type: 'hero', data: { title: 'Secondary', size: 'compact' } },
+    ],
+  },
+  {
     key: 'admissions',
     title: 'Admissions',
     route: '/admissions',
